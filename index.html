@@ -1,0 +1,196 @@
+math-site/
+  └ index.html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>数学問題サイト</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    button { margin: 5px; }
+    #question { margin-top: 20px; font-weight: bold; }
+    #result { margin-top: 10px; color: blue; white-space: pre-line; }
+    input { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>数学問題サイト</h1>
+
+  <h2>ジャンル選択</h2>
+  <button id="btnMojisiki">文字式の利用</button>
+  <button id="btnRenritu">連立方程式</button>
+  <button id="btnLinear">一次関数</button>
+  <button id="btnLinearUse">一次関数の利用</button>
+  <button id="btnCombi">場合の数・確率</button>
+  <button id="btnBox">箱ひげ図</button>
+  <button id="btnAll">全ジャンルランダム</button>
+  <button id="btnReview">間違えた問題を復習</button>
+
+  <h2>問題</h2>
+  <div id="question">ここに問題が表示されます</div>
+
+  <input id="answer" type="text" placeholder="答えを入力">
+  <button id="check">答え</button>
+
+  <div id="result"></div>
+
+  <script>
+    function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+    // --------------------------
+    // 1. 文字式の利用
+    const problems_mojisiki = [];
+    for(let i=0;i<100;i++){
+      let a=randomInt(1,9),b=randomInt(1,9),c=randomInt(-10,9);
+      let q=`${a}x + ${b}x ${c>=0?"+ ":"- "}${Math.abs(c)}`;
+      let atext=`${a+b}x ${c>=0?"+ ":"- "}${Math.abs(c)}`;
+      let exp=`${a}x + ${b}x = ${a+b}x だから、最終的に ${atext}`;
+      problems_mojisiki.push({q:q,a:atext,exp:exp});
+    }
+
+    // 2. 連立方程式
+    const problems_renritu=[];
+    for(let i=0;i<100;i++){
+      let x=randomInt(1,10),y=randomInt(1,10);
+      let a=randomInt(1,5),b=randomInt(1,5),c=a*x+b*y;
+      let d=randomInt(1,5),e=randomInt(1,5),f=d*x+e*y;
+      let q=`${a}x + ${b}y = ${c},  ${d}x + ${e}y = ${f}`;
+      let atext=`x = ${x}, y = ${y}`;
+      let exp=`代入して確認すると両方の式が成り立つ → ${atext}`;
+      problems_renritu.push({q:q,a:atext,exp:exp});
+    }
+
+    // 3. 一次関数
+    const problems_linear=[];
+    for(let i=0;i<100;i++){
+      let a=randomInt(1,5),b=randomInt(-5,5),x=randomInt(0,10);
+      let y=a*x+b;
+      let q=`y = ${a}x ${b>=0?"+ ":"- "+Math.abs(b)} のとき x = ${x} の y を求めよ`;
+      let atext=`${y}`;
+      let exp=`y = ${a}×${x} ${b>=0?"+ ":"- "+Math.abs(b)} = ${y}`;
+      problems_linear.push({q:q,a:atext,exp:exp});
+    }
+
+    // 4. 一次関数の利用
+    const problems_linearUse=[];
+    for(let i=0;i<100;i++){
+      let a=randomInt(1,5),b=randomInt(-5,5),x=randomInt(0,10);
+      let y=a*x+b;
+      let q=`ある一次関数 y=${a}x ${b>=0?"+ ":"- "+Math.abs(b)} のとき、x=${x} の y は？`;
+      let atext=`${y}`;
+      let exp=`y=${a}×${x} ${b>=0?"+ ":"- "+Math.abs(b)} = ${y}`;
+      problems_linearUse.push({q:q,a:atext,exp:exp});
+    }
+
+    // 5. 場合の数・確率
+    const problems_combi=[];
+    for(let i=0;i<100;i++){
+      let total=randomInt(5,10),pick=randomInt(1,5);
+      let comb=1;for(let j=0;j<pick;j++){comb*=(total-j);comb/=(j+1);}
+      let q=`${total}個の中から${pick}個を選ぶ場合の数は？`;
+      let atext=`${comb}`;
+      let exp=`組合せの公式 C(${total},${pick}) = ${comb}`;
+      problems_combi.push({q:q,a:atext,exp:exp});
+    }
+
+    // 6. 箱ひげ図（中央値・最頻値・平均値・Q1,Q2,Q3）
+    const problems_box=[];
+    for(let i=0;i<100;i++){
+      let data=[];
+      for(let j=0;j<7;j++) data.push(randomInt(1,20));
+      data.sort((a,b)=>a-b);
+
+      // 平均
+      let sum = data.reduce((s,v)=>s+v,0);
+      let mean = Math.round((sum/data.length)*100)/100;
+
+      // 中央値
+      let median = (data.length%2===1)?data[(data.length-1)/2]:(data[data.length/2-1]+data[data.length/2])/2;
+
+      // 第1四分位数(Q1)
+      let midIndex = Math.floor(data.length/2);
+      let q1 = (midIndex%2===1)?data[(midIndex-1)/2]:(data[midIndex/2-1]+data[midIndex/2])/2;
+
+      // 第3四分位数(Q3)
+      let q3;
+      if(data.length%2===1){
+        let upper = data.slice(midIndex+1);
+        q3 = (upper.length%2===1)?upper[(upper.length-1)/2]:(upper[upper.length/2-1]+upper[upper.length/2])/2;
+      } else {
+        let upper = data.slice(midIndex);
+        q3 = (upper.length%2===1)?upper[(upper.length-1)/2]:(upper[upper.length/2-1]+upper[upper.length/2])/2;
+      }
+
+      // 最頻値
+      let freq = {};
+      data.forEach(n=>freq[n]=(freq[n]||0)+1);
+      let maxCount = Math.max(...Object.values(freq));
+      let modes = Object.keys(freq).filter(k=>freq[k]===maxCount).map(Number);
+
+      let qtext = `データ: ${data.join(", ")} の以下を求めよ\n- 中央値\n- 最頻値\n- 平均値\n- Q1, Q2, Q3`;
+      let atext = `中央値: ${median}\n最頻値: ${modes.join(", ")}\n平均値: ${mean}\nQ1: ${q1}, Q2: ${median}, Q3: ${q3}`;
+      let exp = `中央値は中央の値\n最頻値は最も出現回数の多い値\n平均値は合計÷個数\nQ1,Q2,Q3は四分位数`;
+
+      problems_box.push({q:qtext,a:atext,exp:exp});
+    }
+
+    // --------------------------
+    const problems_all = [
+      ...problems_mojisiki,
+      ...problems_renritu,
+      ...problems_linear,
+      ...problems_linearUse,
+      ...problems_combi,
+      ...problems_box
+    ];
+
+    let currentProblem=null;
+    let currentSet=[];
+    let wrongProblems=[]; // 間違えた問題保存用
+
+    function showProblem(){
+      if(currentSet.length===0){document.getElementById("question").textContent="ジャンルを選んでください";return;}
+      const idx=randomInt(0,currentSet.length-1);
+      currentProblem=currentSet[idx];
+      document.getElementById("question").textContent=currentProblem.q;
+      document.getElementById("result").textContent="";
+      document.getElementById("answer").value="";
+    }
+
+    // ジャンルボタン
+    document.getElementById("btnMojisiki").addEventListener("click",()=>{currentSet=problems_mojisiki;showProblem();});
+    document.getElementById("btnRenritu").addEventListener("click",()=>{currentSet=problems_renritu;showProblem();});
+    document.getElementById("btnLinear").addEventListener("click",()=>{currentSet=problems_linear;showProblem();});
+    document.getElementById("btnLinearUse").addEventListener("click",()=>{currentSet=problems_linearUse;showProblem();});
+    document.getElementById("btnCombi").addEventListener("click",()=>{currentSet=problems_combi;showProblem();});
+    document.getElementById("btnBox").addEventListener("click",()=>{currentSet=problems_box;showProblem();});
+    document.getElementById("btnAll").addEventListener("click",()=>{currentSet=problems_all;showProblem();});
+
+    // 間違えた問題復習ボタン
+    document.getElementById("btnReview").addEventListener("click",()=>{
+      if(wrongProblems.length===0){
+        document.getElementById("question").textContent="間違えた問題はありません！";
+        document.getElementById("result").textContent="";
+        currentSet=[];
+      }else{
+        currentSet=wrongProblems;
+        showProblem();
+      }
+    });
+
+    // 答え合わせ
+    document.getElementById("check").addEventListener("click",()=>{
+      if(!currentProblem){document.getElementById("result").textContent="先にジャンルを選んでください！";return;}
+      let userAns=document.getElementById("answer").value.replace(/\s+/g,"");
+      let correctAns=currentProblem.a.replace(/\s+/g,"");
+      if(userAns===correctAns){
+        document.getElementById("result").innerHTML=`✅ 正解！🎉\n解説: ${currentProblem.exp}`;
+        wrongProblems = wrongProblems.filter(p => p !== currentProblem);
+      }else{
+        document.getElementById("result").innerHTML=`❌ 不正解…😢\n正解は ${currentProblem.a}\n解説: ${currentProblem.exp}`;
+        if(!wrongProblems.includes(currentProblem)) wrongProblems.push(currentProblem);
+      }
+    });
+  </script>
+</body>
+</html>
